@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COSMOS | Museo de Astronomía y Planetario</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#050714',
+                            900: '#0B0F29',
+                            800: '#151C47',
+                            accent: '#6366F1',
+                            glow: '#38BDF8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-space-950 text-slate-200 font-sans antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+
+    <!-- Canvas de fondo estrellado animado -->
+    <canvas id="starfield" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Navegación -->
+    <header class="fixed top-0 w-full z-50 bg-space-950/80 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-600 to-sky-400 flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                    </div>
+                    <span class="font-display font-bold text-2xl tracking-wider text-white">COSMOS</span>
+                </a>
+
+                <!-- Menú Desktop -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#exposiciones" class="text-sm font-medium text-slate-300 hover:text-sky-400 transition-colors">Exposiciones</a>
+                    <a href="#planetario" class="text-sm font-medium text-slate-300 hover:text-sky-400 transition-colors">Planetario 360°</a>
+                    <a href="#eventos" class="text-sm font-medium text-slate-300 hover:text-sky-400 transition-colors">Observaciones</a>
+                    <a href="#visita" class="text-sm font-medium text-slate-300 hover:text-sky-400 transition-colors">Horarios y Ubicación</a>
+                    <button onclick="openTicketModal()" class="px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/30 transition-all hover:-translate-y-0.5">
+                        Comprar Entradas
+                    </button>
+                </nav>
+
+                <!-- Botón Menú Móvil -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden md:hidden bg-space-900 border-b border-white/10 px-4 pt-2 pb-6 space-y-3">
+            <a href="#exposiciones" class="block py-2 text-base font-medium text-slate-300 hover:text-sky-400">Exposiciones</a>
+            <a href="#planetario" class="block py-2 text-base font-medium text-slate-300 hover:text-sky-400">Planetario 360°</a>
+            <a href="#eventos" class="block py-2 text-base font-medium text-slate-300 hover:text-sky-400">Observaciones</a>
+            <a href="#visita" class="block py-2 text-base font-medium text-slate-300 hover:text-sky-400">Horarios y Ubicación</a>
+            <button onclick="openTicketModal()" class="w-full mt-2 px-5 py-3 rounded-xl bg-indigo-600 text-white font-semibold">
+                Comprar Entradas
+            </button>
+        </div>
+    </header>
+
+    <!-- Sección Hero -->
+    <main class="relative z-10">
+        <section class="min-h-screen flex items-center justify-center pt-20 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center space-y-8">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sky-400 text-xs sm:text-sm font-medium backdrop-blur-sm">
+                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                    Nueva exposición temporal: "Ecos del Big Bang"
+                </div>
+                
+                <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold text-white tracking-tight leading-tight">
+                    Explora los límites del <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400">Universo Conocido</span>
+                </h1>
+                
+                <p class="max-w-2xl mx-auto text-base sm:text-xl text-slate-400 leading-relaxed">
+                    Sumérgete en un viaje fascinante a través de galaxias lejanas, meteoritos reales, telescopios históricos y proyecciones inmersivas en nuestro domo de última generación.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                    <button onclick="openTicketModal()" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white font-semibold text-base shadow-xl shadow-indigo-500/25 transition-all hover:scale-105">
+                        Reservar Visita Ahora
+                    </button>
+                    <a href="#exposiciones" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-base backdrop-blur-sm transition-all">
+                        Descubrir Salas
+                    </a>
+                </div>
+
+                <!-- Estadísticas Rápidas -->
+                <div class="grid grid-cols-3 gap-4 pt-12 border-t border-white/10 max-w-2xl mx-auto">
+                    <div>
+                        <div class="font-display text-2xl sm:text-3xl font-bold text-white">+45</div>
+                        <div class="text-xs sm:text-sm text-slate-400">Meteoritos Reales</div>
+                    </div>
+                    <div>
+                        <div class="font-display text-2xl sm:text-3xl font-bold text-sky-400">8K</div>
+                        <div class="text-xs sm:text-sm text-slate-400">Domo Planetario</div>
+                    </div>
+                    <div>
+                        <div class="font-display text-2xl sm:text-3xl font-bold text-white">12</div>
+                        <div class="text-xs sm:text-sm text-slate-400">Telescopios Ópticos</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Exposiciones -->
+        <section id="exposiciones" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Exposiciones Permanentes</h2>
+                <p class="text-slate-400">Recorre nuestras salas temáticas diseñadas para despertar la curiosidad científica en visitantes de todas las edades.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Tarjeta 1 -->
+                <article class="group rounded-3xl bg-space-900/70 border border-white/10 overflow-hidden backdrop-blur-sm hover:border-sky-500/50 transition-all duration-300 flex flex-col">
+                    <div class="h-56 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x500/151C47/38BDF8?text=Sistema+Solar'" 
+                             alt="Planetas del Sistema Solar" 
+                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-space-950/80 text-sky-400 text-xs font-semibold backdrop-blur-md">Sala 01</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-white mb-2">Nuestro Vecindario Cósmico</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">Maquetas a escala real, muestras de roca lunar certificadas por la NASA y simuladores de gravedad planetaria.</p>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                            <span>Planta Baja</span>
+                            <span class="text-sky-400 font-medium">Incluido en entrada general</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Tarjeta 2 -->
+                <article class="group rounded-3xl bg-space-900/70 border border-white/10 overflow-hidden backdrop-blur-sm hover:border-indigo-500/50 transition-all duration-300 flex flex-col">
+                    <div class="h-56 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x500/151C47/818CF8?text=Nebulosas+y+Galaxias'" 
+                             alt="Nebulosa espacial" 
+                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-space-950/80 text-indigo-400 text-xs font-semibold backdrop-blur-md">Sala 02</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-white mb-2">Nacimiento de las Estrellas</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">Imágenes de alta resolución del Telescopio James Webb y experiencias interactivas sobre supernovas y agujeros negros.</p>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                            <span>Primera Planta</span>
+                            <span class="text-indigo-400 font-medium">Experiencia interactiva</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Tarjeta 3 -->
+                <article class="group rounded-3xl bg-space-900/70 border border-white/10 overflow-hidden backdrop-blur-sm hover:border-purple-500/50 transition-all duration-300 flex flex-col">
+                    <div class="h-56 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1516339901601-2e1b62dc0c45?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x500/151C47/C084FC?text=Exploracion+Espacial'" 
+                             alt="Traje espacial y cohetes" 
+                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-space-950/80 text-purple-400 text-xs font-semibold backdrop-blur-md">Sala 03</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-white mb-2">Historia de la Exploración</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">Desde los primeros astrolabios medievales hasta los trajes espaciales modernos y las misiones tripuladas a Marte.</p>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                            <span>Segunda Planta</span>
+                            <span class="text-purple-400 font-medium">Piezas históricas</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Sección Planetario 360 -->
+        <section id="planetario" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="rounded-3xl bg-gradient-to-br from-space-900 via-indigo-950/60 to-space-900 border border-indigo-500/30 p-8 sm:p-12 lg:p-16 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
+                    <div class="space-y-6">
+                        <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold uppercase tracking-wider">Experiencia Inmersiva</span>
+                        <h2 class="font-display text-3xl sm:text-5xl font-bold text-white">Domo Planetario Fulldome 8K</h2>
+                        <p class="text-slate-300 leading-relaxed">
+                            Con una cúpula de 20 metros de diámetro y proyección láser digital de última generación, nuestro planetario te transporta literalmente al espacio exterior con sonido envolvente 3D.
+                        </p>
+                        
+                        <div class="space-y-3 pt-2">
+                            <div class="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/10">
+                                <div>
+                                    <h4 class="font-semibold text-white">Viaje al Origen del Tiempo</h4>
+                                    <p class="text-xs text-slate-400">Narrado en directo por astrónomos</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-sm font-bold">11:30 / 17:00</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/10">
+                                <div>
+                                    <h4 class="font-semibold text-white">Los Secretos de Saturno</h4>
+                                    <p class="text-xs text-slate-400">Apto para público familiar (+6 años)</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-sm font-bold">13:00 / 18:30</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="aspect-square rounded-full overflow-hidden border-4 border-indigo-500/30 shadow-2xl shadow-indigo-500/20 max-w-md mx-auto">
+                            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80" 
+                                 onerror="this.src='https://placehold.co/600x600/0B0F29/38BDF8?text=Planetario+360'" 
+                                 alt="Vista espacial desde el planetario" 
+                                 class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Próximos Eventos de Observación -->
+        <section id="eventos" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+                <div>
+                    <h2 class="font-display text-3xl font-bold text-white">Noches de Observación</h2>
+                    <p class="text-slate-400 mt-2">Eventos nocturnos en nuestra terraza astronómica con telescopios de gran apertura.</p>
+                </div>
+                <span class="text-sm text-sky-400 font-medium">Sujeto a condiciones meteorológicas</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-6 rounded-2xl bg-space-900/60 border border-white/10 flex gap-6 items-center">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-xs text-indigo-300 uppercase font-bold">Dic</span>
+                        <span class="font-display text-2xl font-bold text-white">14</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-sky-400 font-semibold">22:00 - 01:00 h</span>
+                        <h3 class="font-display text-lg font-bold text-white mt-1">Lluvia de Estrellas Gemínidas</h3>
+                        <p class="text-sm text-slate-400 mt-1">Observación guiada a simple vista y con prismáticos astronómicos desde la cúpula norte.</p>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-space-900/60 border border-white/10 flex gap-6 items-center">
+                    <div class="w-16 h-16 rounded-2xl bg-sky-600/20 border border-sky-500/30 flex flex-col items-center justify-center shrink-0">
+                        <span class="text-xs text-sky-300 uppercase font-bold">Dic</span>
+                        <span class="font-display text-2xl font-bold text-white">21</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-sky-400 font-semibold">20:30 - 23:00 h</span>
+                        <h3 class="font-display text-lg font-bold text-white mt-1">Solsticio de Invierno y Júpiter</h3>
+                        <p class="text-sm text-slate-400 mt-1">Observación detallada de las bandas nubosas de Júpiter y sus cuatro lunas galileanas.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Información de Visita -->
+        <section id="visita" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+                    <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+                        <span class="text-sky-400">🕒</span> Horarios
+                    </h3>
+                    <ul class="text-sm text-slate-300 space-y-2">
+                        <li class="flex justify-between"><span>Martes a Viernes:</span> <span>10:00 – 20:00</span></li>
+                        <li class="flex justify-between"><span>Sábados y Domingos:</span> <span>10:00 – 21:30</span></li>
+                        <li class="flex justify-between text-slate-500"><span>Lunes:</span> <span>Cerrado</span></li>
+                    </ul>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+                    <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+                        <span class="text-indigo-400">🎟️</span> Tarifas
+                    </h3>
+                    <ul class="text-sm text-slate-300 space-y-2">
+                        <li class="flex justify-between"><span>Entrada General:</span> <span class="font-semibold text-white">12,00 €</span></li>
+                        <li class="flex justify-between"><span>Museo + Planetario:</span> <span class="font-semibold text-white">16,50 €</span></li>
+                        <li class="flex justify-between"><span>Estudiantes / +65:</span> <span class="font-semibold text-white">8,00 €</span></li>
+                    </ul>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+                    <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+                        <span class="text-purple-400">📍</span> Ubicación
+                    </h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Paseo de las Ciencias, 42<br>
+                        Parque Astronómico, 46023<br>
+                        <span class="text-slate-400 text-xs block mt-2">Metro: Línea 5 (Estación Ciencia) • Parking gratuito para visitantes.</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-white/10 bg-space-950 py-12 px-4 text-center text-slate-500 text-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="font-display font-bold text-white tracking-wider">COSMOS MUSEO</div>
+            <p>© 2026 Museo de Astronomía y Planetario. Todos los derechos reservados.</p>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-slate-300 transition-colors">Privacidad</a>
+                <a href="#" class="hover:text-slate-300 transition-colors">Contacto</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Compra de Entradas (Sin alert) -->
+    <div id="ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-space-900 border border-white/15 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeTicketModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+
+            <div id="modal-form-content">
+                <h3 class="font-display text-2xl font-bold text-white mb-2">Reservar Entradas</h3>
+                <p class="text-sm text-slate-400 mb-6">Selecciona el tipo de pase y la fecha de tu visita.</p>
+
+                <form onsubmit="handleBooking(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Tipo de Entrada</label>
+                        <select id="ticket-type" class="w-full rounded-xl bg-space-950 border border-white/15 px-4 py-3 text-white text-sm focus:outline-none focus:border-sky-400">
+                            <option value="16.50">Museo + Planetario 360° (16,50 €)</option>
+                            <option value="12.00">Entrada General Museo (12,00 €)</option>
+                            <option value="8.00">Tarifa Reducida (8,00 €)</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Fecha</label>
+                            <input type="date" required id="ticket-date" class="w-full rounded-xl bg-space-950 border border-white/15 px-4 py-3 text-white text-sm focus:outline-none focus:border-sky-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Cantidad</label>
+                            <input type="number" min="1" max="10" value="2" required id="ticket-qty" class="w-full rounded-xl bg-space-950 border border-white/15 px-4 py-3 text-white text-sm focus:outline-none focus:border-sky-400">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Correo electrónico</label>
+                        <input type="email" required placeholder="tu@email.com" class="w-full rounded-xl bg-space-950 border border-white/15 px-4 py-3 text-white text-sm focus:outline-none focus:border-sky-400">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white font-semibold shadow-lg transition-all mt-2">
+                        Confirmar Reserva
+                    </button>
+                </form>
+            </div>
+
+            <!-- Mensaje de confirmación dentro del modal -->
+            <div id="modal-success-content" class="hidden text-center py-6 space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h4 class="font-display text-2xl font-bold text-white">¡Reserva Confirmada!</h4>
+                <p id="booking-summary" class="text-sm text-slate-300"></p>
+                <button onclick="closeTicketModal()" class="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menú móvil
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Lógica del Modal de Entradas
+        const modal = document.getElementById('ticket-modal');
+        const formContent = document.getElementById('modal-form-content');
+        const successContent = document.getElementById('modal-success-content');
+
+        function openTicketModal() {
+            formContent.classList.remove('hidden');
+            successContent.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            // Establecer fecha mínima hoy
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('ticket-date').value = today;
+            document.getElementById('ticket-date').min = today;
+        }
+
+        function closeTicketModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleBooking(e) {
+            e.preventDefault();
+            const price = parseFloat(document.getElementById('ticket-type').value);
+            const qty = parseInt(document.getElementById('ticket-qty').value);
+            const date = document.getElementById('ticket-date').value;
+            const total = (price * qty).toFixed(2).replace('.', ',');
+
+            document.getElementById('booking-summary').innerText = 
+                `Has reservado ${qty} entrada(s) para el día ${date}. Total a abonar en taquilla o enlace enviado: ${total} €`;
+
+            formContent.classList.add('hidden');
+            successContent.classList.remove('hidden');
+        }
+
+        // Fondo estrellado animado en Canvas
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const count = Math.floor((canvas.width * canvas.height) / 8000);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.02 + 0.005
+                });
+            }
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.alpha += star.speed;
+                if (star.alpha > 1 || star.alpha < 0.1) star.speed = -star.speed;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(226, 232, 240, ${star.alpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = () => {
+            resizeCanvas();
+            animateStars();
+        };
+    </script>
+</body>
+</html>
